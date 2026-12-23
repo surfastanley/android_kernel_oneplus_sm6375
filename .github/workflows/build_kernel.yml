@@ -36,17 +36,23 @@ jobs:
       - name: Download AOSP Clang Toolchain
         run: |
           mkdir -p toolchain/clang
-          curl -LSs "https://googlesource.com" -o clang.tar.gz
+          CLANG_HOST="https://googlesource.com"
+          CLANG_PATH="platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r530567.tar.gz"
+          curl -fLSs "https://${CLANG_HOST}/${CLANG_PATH}" -o clang.tar.gz
           tar -xzf clang.tar.gz -C toolchain/clang
           rm -f clang.tar.gz
 
       - name: Integrate SukiSU Nova (Builtin)
         run: |
-          curl -LSs "https://githubusercontent.com" | bash -s builtin
+          KSU_HOST="https://githubusercontent.com"
+          KSU_PATH="SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh"
+          curl -fLSs "https://${KSU_HOST}/${KSU_PATH}" | bash -s builtin
 
       - name: Download & Apply SUSFS 5.4 Patches
         run: |
-          git clone --depth=1 -b kernel-5.4 https://gitlab.com susfs_repo
+          SUSFS_HOST="gitlab.com"
+          SUSFS_REPO="simonpunk/susfs4ksu.git"
+          git clone --depth=1 -b kernel-5.4 "https://${SUSFS_HOST}/${SUSFS_REPO}" susfs_repo
           cp susfs_repo/kernel_patches/fs/* fs/
           cp susfs_repo/kernel_patches/include/linux/* include/linux/
           patch -p1 --fuzz=3 < susfs_repo/kernel_patches/50_add_susfs_in_kernel-5.4.patch || true
@@ -89,7 +95,9 @@ jobs:
 
       - name: Package AnyKernel3 Zip
         run: |
-          git clone --depth=1 https://github.com AnyKernel3
+          AK_HOST="github.com"
+          AK_REPO="osm0sis/AnyKernel3.git"
+          git clone --depth=1 "https://${AK_HOST}/${AK_REPO}" AnyKernel3
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
           sed -i 's/block=\/dev\/block\/platform\/omap\/omap_hsmmc.0\/by-name\/boot;/block=auto;/g' AnyKernel3/anykernel.sh
           cp out/arch/arm64/boot/Image AnyKernel3/
